@@ -1,0 +1,11 @@
+#No leaking API keys :D
+.env
+
+#ignore logs
+logs/
+
+#don't push node modules
+node_modules/
+
+#don't push info
+SakhaInfo/

@@ -77,24 +77,41 @@ module.exports = {
             let percent = null;
             let undecided = false;
             let party;
+            let totalpercent = 0;
             
+
 
             for(let i=0; i < parties.list.length; i++){
                 party = parties.list[i];
-                percent = (party.votes/parties.total)*100;
-                
-                if(percent >= 50 && percent != Infinity){
+
+                if(parties.total < party.votes){
+                    await interaction.reply({ content: "Fatal error, total votes is less than a party, impossibility.", flags: Discord.MessageFlags.Ephemeral});
+                    return;
+                }
+
+                if(!(parties.total == 0)){
+                    percent = (party.votes/parties.total)*100;
+                    totalpercent += percent;
+                } else {
+                    percent = 0;
+                }
+
+                if(percent >= 50){
                     if(winner == null){
                         winner = party.name;
                     } else {
                         undecided = true;
                         winner = winner+" and "+party.name;
                     }
-                } else {
-                    percent = 0;
-                }
-
+                } 
+                
+                
                 string += party.name+": "+percent.toFixed(2)+"%\n"+"- "+party.leader+"\n- "+party.president+"\n"
+            }
+
+            if(parties.total != 0 && totalpercent < 99){
+                await interaction.reply({ content: "Fatal error, total percent is less than 100%, impossibility.", flags: Discord.MessageFlags.Ephemeral});
+                return;
             }
             
             if(winner == null){
