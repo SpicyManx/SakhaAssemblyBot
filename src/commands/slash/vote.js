@@ -1,6 +1,6 @@
 const Discord = require("discord.js");
 const fs = require('fs');
-const votedPath = './SakhaInfo/voted.json'
+const infoPath = './SakhaInfo/information.json'
 const partiesPath = './SakhaInfo/parties.json'
 
 module.exports = {
@@ -17,24 +17,23 @@ module.exports = {
             .setAutocomplete(true)
     ),
     async execute(client, interaction) {
-        /*if(!interaction.member.toJSON().roles.includes("1494640457022705704")){
+        const SakhaInfo = JSON.parse(fs.readFileSync(infoPath, 'utf8'));
+        if(!interaction.member.toJSON().roles.includes(SakhaInfo.roles.citizen)){
             await interaction.reply({ content:"You cannot vote as non-citizen", flags: Discord.MessageFlags.Ephemeral});
             return;
-        }*/
+        }
 
-        const parsed = JSON.parse(fs.readFileSync(votedPath, 'utf8'));
-
-        if(!parsed.voting.on){
+        if(!SakhaInfo.voting.on){
             await interaction.reply({ content: "Currently no general election is taking place.", flags: Discord.MessageFlags.Ephemeral});
             return;
         }
 
-        if(Date.now() > parsed.voting.enddate){
+        if(Date.now() > SakhaInfo.voting.enddate){
             await interaction.reply({ content: "The time for voting has expired, wait for elections results.", flags: Discord.MessageFlags.Ephemeral});
             return;
         }
 
-        if(parsed.list.includes(interaction.user.id)) {
+        if(SakhaInfo.voting.list.includes(interaction.user.id)) {
             await interaction.reply({ content: "You already voted this term.", flags: Discord.MessageFlags.Ephemeral});
             return;
         }
@@ -54,15 +53,16 @@ module.exports = {
         parsedParties.total++;
         
         
-        parsed.list.push(interaction.user.id)
+        SakhaInfo.voting.list.push(interaction.user.id)
         fs.writeFileSync(partiesPath, JSON.stringify(parsedParties));
-        fs.writeFileSync(votedPath, JSON.stringify(parsed));
+        fs.writeFileSync(infoPath, JSON.stringify(SakhaInfo));
         await interaction.reply({ content: "You voted for "+interaction.options.getString("party"), flags: Discord.MessageFlags.Ephemeral});
     },
     async autocomplete(interaction) {
-        /*if(!interaction.member.toJSON().roles.includes("1494640457022705704")){
+        const SakhaInfo = JSON.parse(fs.readFileSync(infoPath, 'utf8'));
+        if(!interaction.member.toJSON().roles.includes(SakhaInfo.roles.citizen)){
             return;
-        }*/
+        }
 
 		const focusedValue = interaction.options.getFocused();
         const choices = [];

@@ -6,7 +6,3 @@
 
 #don't push node modules
 node_modules/
-
-#don't push info
-SakhaInfo/*
-!SakhaInfo/.gitkeep

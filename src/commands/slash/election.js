@@ -1,8 +1,7 @@
 const Discord = require("discord.js");
 const fs = require('fs');
-const votedPath = './SakhaInfo/voted.json'
 const partiesPath = './SakhaInfo/parties.json'
-const channelsPath = './SakhaInfo/channels.json'
+const infoPath = './SakhaInfo/information.json'
 const electionLengthDays = 2;
 
 
@@ -24,9 +23,9 @@ module.exports = {
 	)
     .setDefaultMemberPermissions(Discord.PermissionFlagsBits.Administrator),
     async execute(client, interaction) {
-        const voted = JSON.parse(fs.readFileSync(votedPath, 'utf8'));
+        const SakhaInfo = JSON.parse(fs.readFileSync(infoPath, 'utf8'));
         const parties = JSON.parse(fs.readFileSync(partiesPath, 'utf8'));
-        const channels = JSON.parse(fs.readFileSync(channelsPath, 'utf8'));
+
 
         const file = new Discord.AttachmentBuilder('./SakhaInfo/botphoto.png');
         const Embed = new Discord.EmbedBuilder()
@@ -35,12 +34,9 @@ module.exports = {
 
         
 
-
-
-
         if(interaction.options.getSubcommand() == "start"){
             let string = "## Parties avaiable to vote in the election:"
-            if(voted.voting.on) {
+            if(SakhaInfo.voting.on) {
                 await interaction.reply({ content: "The election has already started. End them to start a new one.", flags: Discord.MessageFlags.Ephemeral});
                 return;
             }
@@ -54,20 +50,20 @@ module.exports = {
             }
 
 
-            voted.voting.on=true
-            voted.voting.enddate=Date.now()+86400000*electionLengthDays
+            SakhaInfo.voting.on=true
+            SakhaInfo.voting.enddate=Date.now()+86400000*electionLengthDays
 
-            string += "\n### Voting ends in <t:"+Math.round(voted.voting.enddate/1000)+":R>"
+            string += "\n### Voting ends in <t:"+Math.round(SakhaInfo.voting.enddate/1000)+":R>"
 
             Embed.setAuthor({ name: interaction.user.globalName + " has started the election", iconURL: interaction.member.displayAvatarURL()}) 
             .setDescription(string)
             .setColor(0x008000)
         } else {
-            if(!voted.voting.on){
+            if(!SakhaInfo.voting.on){
                 await interaction.reply({ content: "There's currently no election taking place.", flags: Discord.MessageFlags.Ephemeral});
                 return;
             } 
-            if(Date.now() < voted.voting.enddate) {
+            if(Date.now() < SakhaInfo.voting.enddate) {
                 await interaction.reply({ content: "The election is still taking place", flags: Discord.MessageFlags.Ephemeral});
                 return;
             }
@@ -125,8 +121,8 @@ module.exports = {
             Embed.setAuthor({ name: interaction.user.globalName + " has ended the election", iconURL: interaction.member.displayAvatarURL()})
             .setDescription(string)
             .setColor(0xff0000)
-            voted.voting.on=false
-            voted.list=[]
+            SakhaInfo.voting.on=false
+            SakhaInfo.voting.list=[]
         }
 
 
@@ -137,11 +133,10 @@ module.exports = {
 
 
         fs.writeFileSync(partiesPath, JSON.stringify(parties));
-        fs.writeFileSync(votedPath, JSON.stringify(voted));
-
+        fs.writeFileSync(infoPath, JSON.stringify(SakhaInfo));
         
         await interaction.reply({ content: "Action completed with sucess", flags: Discord.MessageFlags.Ephemeral});
-        const channel = await client.channels.fetch(channels.elections);
-        channel.send({ content: Discord.userMention(interaction.user.id)+" "+Discord.roleMention("1494640457022705704"), embeds: [Embed], files: [file]});
+        const channel = await client.channels.fetch(SakhaInfo.channels.elections);
+        channel.send({ content: Discord.userMention(interaction.user.id), embeds: [Embed], files: [file]});
     },
 };
