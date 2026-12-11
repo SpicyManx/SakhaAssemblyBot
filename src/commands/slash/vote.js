@@ -18,7 +18,7 @@ module.exports = {
     ),
     async execute(client, interaction) {
         const SakhaInfo = JSON.parse(fs.readFileSync(infoPath, 'utf8'));
-        if(!interaction.member.toJSON().roles.includes(SakhaInfo.roles.citizen)){
+        if(!interaction.member.roles.cache.has(SakhaInfo.roles.citizen)){
             await interaction.reply({ content:"You cannot vote as non-citizen", flags: Discord.MessageFlags.Ephemeral});
             return;
         }
@@ -60,7 +60,9 @@ module.exports = {
     },
     async autocomplete(interaction) {
         const SakhaInfo = JSON.parse(fs.readFileSync(infoPath, 'utf8'));
-        if(!interaction.member.toJSON().roles.includes(SakhaInfo.roles.citizen)){
+        if(!interaction.member.roles.cache.has(SakhaInfo.roles.citizen)){
+            
+            await interaction.respond([{ name: "You cannot vote as non-citizen", value: "No party" }]);
             return;
         }
 

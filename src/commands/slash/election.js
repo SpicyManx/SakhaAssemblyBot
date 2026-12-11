@@ -3,7 +3,7 @@ const fs = require('fs');
 const partiesPath = './SakhaInfo/parties.json'
 const infoPath = './SakhaInfo/information.json'
 const electionLengthDays = 2;
-
+const Permissions = Discord.PermissionFlagsBits.Administrator;
 
 module.exports = {
     cooldown: 5,
@@ -21,8 +21,13 @@ module.exports = {
 			.setName('end')
 			.setDescription('End elections and get the results')
 	)
-    .setDefaultMemberPermissions(Discord.PermissionFlagsBits.Administrator),
+    .setDefaultMemberPermissions(Permissions),
     async execute(client, interaction) {
+        if(!interaction.member.permissions.has(Permissions)){
+            await interaction.reply({ content: "You aren't an administrator. Contact one.", flags: Discord.MessageFlags.Ephemeral});
+            return;
+        }
+        
         const SakhaInfo = JSON.parse(fs.readFileSync(infoPath, 'utf8'));
         const parties = JSON.parse(fs.readFileSync(partiesPath, 'utf8'));
 

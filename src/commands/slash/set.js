@@ -1,7 +1,7 @@
 const Discord = require("discord.js");
 const fs = require('fs');
 const infoPath = './SakhaInfo/information.json'
-
+const Permissions = Discord.PermissionFlagsBits.Administrator;
 
 module.exports = {
     cooldown: 5,
@@ -43,8 +43,13 @@ module.exports = {
             )
 	)
     
-    .setDefaultMemberPermissions(Discord.PermissionFlagsBits.Administrator),
+    .setDefaultMemberPermissions(Permissions),
     async execute(client, interaction) {
+        if(!interaction.member.permissions.has(Permissions)){
+            await interaction.reply({ content: "You aren't an administrator. Contact one.", flags: Discord.MessageFlags.Ephemeral});
+            return;
+        }
+
         const opt = interaction.options.getSubcommand()
         const SakhaInfo = JSON.parse(fs.readFileSync(infoPath, 'utf8'));
         if(opt == "channel"){
